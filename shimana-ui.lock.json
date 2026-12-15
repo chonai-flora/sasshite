@@ -1,0 +1,21 @@
+{
+  "source": "https://github.com/chonai-flora/shimana-ui",
+  "version": "main",
+  "commit": "9b1e221341ae62b809e993056c49f9e4953535a1",
+  "updatedAt": "2026-12-13",
+  "method": "shadcn",
+  "items": [
+    "theme",
+    "button",
+    "field",
+    "guidelines",
+    "agent-skills"
+  ],
+  "localChanges": [
+    {
+      "path": "src/shimana-ui/theme/contrast.ts",
+      "reason": "noUncheckedIndexedAccessが有効なtsconfigで、分割代入したlighterとdarkerがundefinedになりうると型エラーになる。Math.maxとMath.minに置き換えた",
+      "upstream": "未報告"
+    }
+  ]
+}

@@ -5,6 +5,7 @@ import sharp from 'sharp';
 // 記事の画像を作る。プレイ画面は、計測で実モデルが返した答えと応答時間(data/blind-2026-12-15.json)を再生して撮る。
 // GAME_URL=http://127.0.0.1:4199 bun docs/article/images/capture.ts
 const dir = import.meta.dir;
+const outputDir = `${dir}/../../../images/sasshite`;
 const { rows } = await Bun.file(`${dir}/../data/blind-2026-12-15.json`).json();
 const second = rows.find((row: { group: string }) => row.group === 'second');
 const first = rows.find((row: { group: string; known: boolean; puzzle: string; run: number }) =>
@@ -24,12 +25,25 @@ const setUp = async (page: Page, answers: readonly unknown[], day = '2026-12-14'
   await page.evaluate(() => document.fonts.ready);
 };
 
-const browser = await chromium.launch();
+const executablePath = process.env.SASSHITE_CHROMIUM_PATH;
+const browser = await chromium.launch(executablePath === undefined ? {} : { executablePath });
 
-const figure = await browser.newPage({ viewport: { width: 1000, height: 1010 } });
+const figure = await browser.newPage({ viewport: { width: 1000, height: 1300 } });
 await figure.goto(`file://${dir}/architecture.html`);
 await figure.evaluate(() => document.fonts.ready);
-await figure.locator('#architecture').screenshot({ path: `${dir}/architecture.png` });
+const articleFigures = [
+  ['architecture', 'architecture.png'],
+  ['blind-comparison', 'blind-comparison.png'],
+  ['results', 'results.png'],
+] as const;
+for (const [id, file] of articleFigures) {
+  await figure.locator(`#${id}`).screenshot({ path: `${outputDir}/${file}` });
+}
+
+if (process.argv.includes('--figures-only')) {
+  await browser.close();
+  process.exit(0);
+}
 
 const page = await browser.newPage({ viewport: { width: 390, height: 790 } });
 await setUp(page, [first, second]);
@@ -58,7 +72,7 @@ const kept = frames.filter(({ data }, index) => index === 0 || !data.equals(fram
 const delay = kept.map(({ at }, index) => Math.round(((kept[index + 1]?.at ?? end + 1200) - at) / 10) * 10);
 await sharp(kept.map(({ data }) => data), { join: { animated: true } })
   .gif({ delay, loop: 0, colours: 64, dither: 0, interFrameMaxError: 6 })
-  .toFile(`${dir}/play.gif`);
+  .toFile(`${outputDir}/play.gif`);
 console.log(`${kept.length}コマ、${Math.round(delay.reduce((sum, ms) => sum + ms, 0) / 1000)}秒`);
 
 // 実際の誤答。#2以降は、その日付で開いて撮る。
@@ -79,5 +93,5 @@ for (const row of misses) {
 }
 const row = await sharp({ create: { width: 2420, height: 1060, channels: 3, background: '#ffffff' } })
   .composite(shots.map((input, index) => ({ input, left: index * 820, top: 0 }))).png().toBuffer();
-await sharp(row).resize(1640).png().toFile(`${dir}/misses.png`);
+await sharp(row).resize(1640).png().toFile(`${outputDir}/misses.png`);
 await browser.close();

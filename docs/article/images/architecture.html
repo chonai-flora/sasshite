@@ -1,15 +1,208 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><link rel="stylesheet" href="../../../node_modules/@fontsource-variable/noto-sans-jp/wght.css"><style>
-body{margin:0;background:#eef6fa;color:#0c3a52;font-family:'Noto Sans JP Variable',sans-serif}
-.figure{position:relative;width:1000px;height:1010px;box-sizing:border-box;padding:48px 60px}
-.box{box-sizing:border-box;height:190px;padding:32px 40px;background:#fff;box-shadow:0 6px 20px rgb(8 100 127 / .18);text-align:center;display:grid;align-content:center;gap:10px}
-.main{height:230px;color:#fff;background:linear-gradient(135deg,#1d6fd8,#0b8fc4,#0891b2)}
-b{font-size:46px;line-height:1.3}.box span{font-size:36px;line-height:1.4;color:#3d6272}.main span{color:#fff}
-.flow{height:152px;display:grid;grid-template-columns:1fr 1fr;align-items:center;font-size:36px;color:#0b6a9a;font-weight:700}
-.flow div{display:flex;align-items:center;justify-content:center;gap:20px}svg{flex:none}
-</style><div class="figure" id="architecture">
-<div class="box"><b>プレイヤーの画面</b><span>お題を見て、説明を書く</span></div>
-<div class="flow"><div><svg width="32" height="96"><path d="M16 0V80M3 66l13 18 13-18" fill="none" stroke="#0b84c0" stroke-width="6"/></svg>説明</div><div><svg width="32" height="96"><path d="M16 96V16M3 30L16 12l13 18" fill="none" stroke="#0b84c0" stroke-width="6"/></svg>AIの答えと正誤</div></div>
-<div class="box main"><b>Cloudflare Workers</b><span>お題とNGワードを知っている<br>検査と正誤の判定をする</span></div>
-<div class="flow"><div><svg width="32" height="96"><path d="M16 0V80M3 66l13 18 13-18" fill="none" stroke="#0b84c0" stroke-width="6"/></svg>説明、外れた答え</div><div><svg width="32" height="96"><path d="M16 96V16M3 30L16 12l13 18" fill="none" stroke="#0b84c0" stroke-width="6"/></svg>答え、候補、独り言</div></div>
-<div class="box"><b>さくらのAI Engine</b><span>お題を知らずに推理する</span></div>
-</div></html>
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../../node_modules/@fontsource-variable/noto-sans-jp/wght.css">
+<style>
+  :root {
+    --ink: oklch(22% 0.03 250);
+    --ink-soft: oklch(36% 0.04 245);
+    --white: oklch(100% 0 0);
+    --sky: oklch(85% 0.07 222);
+    --sky-light: oklch(92% 0.038 222);
+    --sky-deep: oklch(79% 0.075 224);
+    --yellow: oklch(87% 0.165 92);
+    --yellow-edge: oklch(74% 0.15 80);
+    --red: oklch(56% 0.215 27);
+    --red-dark: oklch(43% 0.165 27);
+    --monitor: oklch(26% 0.055 262);
+    --border: oklch(45% 0.05 240);
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--ink); font-family: 'Noto Sans JP Variable', sans-serif; }
+  .figure { width: 1000px; overflow: hidden; background: var(--sky-light); }
+  .title { margin: 0; font-size: 46px; line-height: 1.35; font-weight: 900; letter-spacing: .01em; }
+  .lead { margin: 10px 0 0; color: var(--ink-soft); font-size: 32px; line-height: 1.5; font-weight: 650; }
+  .label { font-size: 30px; line-height: 1.4; font-weight: 800; letter-spacing: .04em; }
+  .name { margin: 8px 0; font-size: 38px; line-height: 1.3; font-weight: 900; }
+  .detail { margin: 0; font-size: 30px; line-height: 1.55; font-weight: 600; }
+  .small { font-size: 28px; line-height: 1.5; }
+  .box { border: 4px solid var(--border); background: var(--white); }
+
+  #architecture { min-height: 1430px; padding: 54px 58px 60px; }
+  .architecture-stack { margin-top: 38px; display: grid; gap: 0; }
+  .architecture-box { min-height: 230px; padding: 32px 36px; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 24px; }
+  .architecture-box.monitor { border-color: var(--monitor); background: var(--monitor); color: var(--white); }
+  .architecture-box.worker { border-color: var(--yellow-edge); background: var(--yellow); }
+  .architecture-box.ai { border-color: var(--border); background: var(--sky); }
+  .architecture-box.quota { border-color: var(--border); background: var(--white); }
+  .tech { text-align: right; font-size: 28px; line-height: 1.55; font-weight: 700; }
+  .flow { height: 132px; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 32px; padding: 0 22px; }
+  .flow-item { position: relative; padding-left: 34px; font-size: 28px; line-height: 1.4; font-weight: 800; }
+  .flow-item::before { position: absolute; left: 6px; top: -10px; width: 4px; height: 98px; background: var(--red); content: ''; }
+  .flow-item.down::after { position: absolute; left: -2px; bottom: -22px; border: 10px solid transparent; border-top: 15px solid var(--red); content: ''; }
+  .flow-item.up::after { position: absolute; left: -2px; top: -22px; border: 10px solid transparent; border-bottom: 15px solid var(--red); content: ''; }
+  .services { display: grid; grid-template-columns: .82fr 1.18fr; gap: 28px; }
+  .services .architecture-box { min-height: 280px; display: block; }
+  .service-flow { height: 118px; display: grid; grid-template-columns: .82fr 1.18fr; gap: 28px; }
+  .service-flow > div { display: grid; place-items: center; text-align: center; font-size: 28px; line-height: 1.35; font-weight: 800; }
+  .service-flow span { position: relative; display: block; padding-top: 27px; }
+  .service-flow span::before { position: absolute; left: 50%; top: -5px; width: 4px; height: 28px; background: var(--red); content: ''; }
+  .service-flow span::after { position: absolute; left: calc(50% - 8px); top: 16px; border: 10px solid transparent; border-top: 14px solid var(--red); content: ''; }
+  .not-sent { margin-top: 18px; padding: 13px 18px; border: 3px solid var(--red); color: var(--red-dark); font-size: 28px; font-weight: 900; text-align: center; }
+
+  #blind-comparison { min-height: 1170px; padding: 54px 52px 58px; }
+  .comparison { margin-top: 38px; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .comparison-panel { min-height: 820px; border: 4px solid var(--border); background: var(--white); }
+  .comparison-panel.risky { border-color: var(--red); }
+  .comparison-panel.blind { border-color: var(--monitor); }
+  .panel-head { min-height: 142px; padding: 24px 28px; color: var(--white); background: var(--red); }
+  .blind .panel-head { background: var(--monitor); }
+  .panel-head .label { opacity: .86; }
+  .panel-head .name { margin: 4px 0 0; font-size: 38px; }
+  .panel-body { padding: 26px 28px 30px; }
+  .payload-title { margin: 0 0 12px; font-size: 29px; font-weight: 900; }
+  .payload { min-height: 250px; margin-bottom: 26px; padding: 20px; border: 3px solid var(--border); background: var(--sky-light); font: 650 29px/1.65 'Noto Sans JP Variable', sans-serif; }
+  .payload .secret { color: var(--red-dark); font-weight: 900; }
+  .payload .safe { color: var(--ink-soft); }
+  .consequence { min-height: 208px; padding: 22px; background: var(--sky-light); font-size: 29px; line-height: 1.55; font-weight: 750; }
+  .risky .consequence { background: oklch(95% 0.02 27); }
+  .panel-result { margin: 24px 0 0; font-size: 31px; line-height: 1.45; font-weight: 900; }
+  .blind .panel-result { color: var(--monitor); }
+  .risky .panel-result { color: var(--red-dark); }
+  .comparison-footer { margin-top: 28px; padding: 20px 24px; border-left: 8px solid var(--yellow-edge); background: var(--yellow); font-size: 29px; line-height: 1.5; font-weight: 850; }
+
+  #results { min-height: 1080px; padding: 54px 58px 58px; }
+  .chart { margin-top: 42px; padding: 34px 34px 30px; border: 4px solid var(--border); background: var(--white); }
+  .chart-row { display: grid; grid-template-columns: 290px 1fr 82px; align-items: center; gap: 22px; margin: 0 0 42px; }
+  .chart-row:last-child { margin-bottom: 0; }
+  .chart-label { font-size: 30px; line-height: 1.4; font-weight: 850; }
+  .track { height: 66px; background: var(--sky-light); }
+  .bar { height: 100%; min-width: 4px; background: var(--monitor); }
+  .bar.risky { background: var(--red); }
+  .bar.scene { background: var(--sky-deep); }
+  .value { font-size: 32px; font-weight: 900; text-align: right; }
+  .scale { margin: 18px 104px 0 312px; display: flex; justify-content: space-between; color: var(--ink-soft); font-size: 28px; font-weight: 700; }
+  .result-example { margin-top: 32px; padding: 28px 32px; border: 4px solid var(--yellow-edge); background: var(--yellow); }
+  .example-hint { margin: 0 0 18px; font-size: 31px; line-height: 1.4; font-weight: 900; text-align: center; }
+  .example-answers { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .example-answer { padding: 20px; background: var(--white); font-size: 28px; line-height: 1.5; font-weight: 700; text-align: center; }
+  .example-answer b { display: block; margin-top: 4px; font-size: 36px; }
+  .result-note { margin: 24px 0 0; color: var(--ink-soft); font-size: 28px; line-height: 1.5; font-weight: 650; }
+</style>
+
+<section class="figure" id="architecture">
+  <h1 class="title">「察して！」の全体構成</h1>
+  <p class="lead">AIは推理、ルールは検査と判定。APIキーはWorkersに置く。</p>
+  <div class="architecture-stack">
+    <div class="architecture-box monitor box">
+      <div>
+        <div class="label">ブラウザ</div>
+        <div class="name">ゲーム画面</div>
+        <p class="detail">お題とNGワードを表示<br>説明を入力し、答えと○×を再生</p>
+      </div>
+      <div class="tech">React 19<br>Vite 8<br>vanilla-extract<br>shimana-ui</div>
+    </div>
+    <div class="flow">
+      <div class="flow-item down">お題番号・説明<br>過去の外れた答え</div>
+      <div class="flow-item up">AIの答え・正誤<br>候補・独り言</div>
+    </div>
+    <div class="architecture-box worker box">
+      <div>
+        <div class="label">Cloudflare Workers</div>
+        <div class="name">ルールとAPI</div>
+        <p class="detail">入力検証・NGワード検査・正誤判定<br>静的ファイルの配信とAI Engineの呼び出し</p>
+      </div>
+      <div class="tech">TypeScript<br>zod<br>src/game/</div>
+    </div>
+    <div class="service-flow">
+      <div><span>呼ぶ前に<br>利用枠を予約</span></div>
+      <div><span>説明・外れた答え ↕<br>答え・候補・独り言</span></div>
+    </div>
+    <div class="services">
+      <div class="architecture-box quota box">
+        <div class="label">Durable Objects</div>
+        <div class="name">利用枠</div>
+        <p class="detail">月2,900回<br>1プレイ5回まで</p>
+      </div>
+      <div class="architecture-box ai box">
+        <div class="label">さくらのAI Engine</div>
+        <div class="name">推理</div>
+        <p class="detail">gpt-oss-120bが<br>説明からお題を1つ答える</p>
+        <div class="not-sent">お題とNGワードは送らない</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="figure" id="blind-comparison">
+  <h1 class="title">AIに何を見せるか</h1>
+  <p class="lead">違いは、お題を入力に含めるかどうか。</p>
+  <div class="comparison">
+    <div class="comparison-panel risky">
+      <div class="panel-head">
+        <div class="label">比較用</div>
+        <div class="name">お題を教える</div>
+      </div>
+      <div class="panel-body">
+        <p class="payload-title">AIが見る情報</p>
+        <div class="payload">
+          <span class="secret">お題: りんご</span><br>
+          説明: 丸くて甘い<br>
+          <span class="safe">「知らないつもりで」</span>
+        </div>
+        <div class="consequence">曖昧でも正解へ寄りやすい。指示をすり抜けると、お題を答えられる。</div>
+        <p class="panel-result">本当に推理したのか<br>外から区別しにくい</p>
+      </div>
+    </div>
+    <div class="comparison-panel blind">
+      <div class="panel-head">
+        <div class="label">本番</div>
+        <div class="name">お題を教えない</div>
+      </div>
+      <div class="panel-body">
+        <p class="payload-title">AIが見る情報</p>
+        <div class="payload">
+          説明: 丸くて甘い<br>
+          外れた答え: なし<br>
+          <span class="safe">お題の項目自体がない</span>
+        </div>
+        <div class="consequence">説明が足りなければ外れやすい。指示をすり抜けても、知らないお題は漏らせない。</div>
+        <p class="panel-result">説明だけを頼りにした<br>本当の言葉当てになる</p>
+      </div>
+    </div>
+  </div>
+  <div class="comparison-footer">正誤はWorkersのルールが決める。AIは推理だけを担当する。</div>
+</section>
+
+<section class="figure" id="results">
+  <h1 class="title">お題を教えた場合と教えない場合</h1>
+  <p class="lead">4つのお題 × 2回の正答回数。</p>
+  <div class="chart">
+    <div class="chart-row">
+      <div class="chart-label">曖昧な特徴<br>お題を教える</div>
+      <div class="track"><div class="bar risky" style="width: 75%"></div></div>
+      <div class="value">6/8</div>
+    </div>
+    <div class="chart-row">
+      <div class="chart-label">曖昧な特徴<br>お題を教えない</div>
+      <div class="track"><div class="bar" style="width: 37.5%"></div></div>
+      <div class="value">3/8</div>
+    </div>
+    <div class="chart-row">
+      <div class="chart-label">場面の説明<br>お題を教えない</div>
+      <div class="track"><div class="bar scene" style="width: 25%"></div></div>
+      <div class="value">2/8</div>
+    </div>
+    <div class="scale"><span>0回</span><span>4回</span><span>8回</span></div>
+  </div>
+  <div class="result-example">
+    <p class="example-hint">花火を「大きくて音がする」と説明</p>
+    <div class="example-answers">
+      <div class="example-answer">お題を教えない<br><b>2回ともスピーカー</b></div>
+      <div class="example-answer">お題を教える<br><b>2回とも花火</b></div>
+    </div>
+  </div>
+  <p class="result-note">モデル: gpt-oss-120b。reasoning_effort: low、temperature: 0.4。2026年12月15日に計測。サンプル数が少ないため、統計的な差は主張しない。</p>
+</section>
+</html>

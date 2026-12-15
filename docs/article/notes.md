@@ -1,10 +1,10 @@
 # 記事の根拠と検証の記録
 
-記事の本文は[sasshite.md](sasshite.md)。調査と計測は2026-12-15に行った。
+記事の本文は[sasshite.md](sasshite.md)。調査と計測は2026-12-15に行い、プレイで見つけた攻略法の再計測だけ2026-12-16に行った。
 
 ## 計測
 
-AI Engineへは合計72リクエストを送った。
+AI Engineへは合計80リクエストを送った。
 
 | 対象 | 回数 | 記録 | 再実行 |
 |---|---|---|---|
@@ -14,6 +14,7 @@ AI Engineへは合計72リクエストを送った。
 | llm-jpのsystemの切り分け | 3 | [llmjp-system](data/llmjp-system-2026-12-15.json) | `bun --env-file=.dev.vars tests/live/llmjp-system.measure.ts` |
 | 短い指示での遊び方の例(記事では使っていない。本番の指示で測り直した) | 5 | [eraser](data/eraser-2026-12-15.txt) | なし |
 | 記事に載せたguess.tsの実行 | 1 | [guess](data/guess-2026-12-15.txt) | `bun --env-file=.dev.vars docs/article/guess.ts 説明` |
+| プレイで見つけた攻略法と傘の説明 | 8 | [tricks](data/tricks-2026-12-16.json) | `bun --env-file=.dev.vars tests/live/tricks.measure.ts` |
 | NGワードの検査 | 0 | [ng](data/ng-2026-12-15.txt) | `bun tests/live/ng.measure.ts` |
 
 - 条件: `gpt-oss-120b`、`reasoning_effort: low`、`temperature: 0.4`、`max_tokens: 1024`、`json_object`。手元のPCから直接送信。時間は送信から検証済みの答えを得るまで
@@ -21,6 +22,7 @@ AI Engineへは合計72リクエストを送った。
 - 応答時間の中央値831ms、最大1,868msは、本番の指示でgpt-oss-120bに送ったblindとextraの37回から求めた。このうち10回はお題を教える文を足している
 - llm-jpのsystemありは`reasoning_effort`を付けて送った。公式は非対応のモデルに指定しないよう案内しているので、外した場合も3リクエストで確かめ、入力トークン数は変わらなかった
 - NGワードの「通すべき説明」16文は、多くを登録済みの例外の語から作った。精度を示す値ではないので、記事には載せていない
+- 攻略法の4入力は、開発者が公開版を遊んで見つけ、正解したもの。元のプレイの独り言は記録していないので、同じ入力を本番と同じ指示で2回ずつ送り直し(8回とも正解)、1回目の返答を画面の画像に使った。独り言は理由として書かせた文で、推論の過程を示す証拠ではない
 - 画像は`docs/article/images/capture.ts`で作り、`images/sasshite/`へ出力する。答えと応答時間は実測の再生。花火は#8、電子レンジは#14で、公開日より前のお題
 
 ## 審査基準と受賞記事

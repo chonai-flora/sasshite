@@ -25,16 +25,47 @@ const setUp = async (page: Page, answers: readonly unknown[], day = '2026-12-14'
   await page.evaluate(() => document.fonts.ready);
 };
 
+const { rows: tricks } = await Bun.file(`${dir}/../data/tricks-2026-12-16.json`).json();
+
 const executablePath = process.env.SASSHITE_CHROMIUM_PATH;
 const browser = await chromium.launch(executablePath === undefined ? {} : { executablePath });
 
 const figure = await browser.newPage({ viewport: { width: 1000, height: 1300 } });
 await figure.goto(`file://${dir}/architecture.html`);
 await figure.evaluate(() => document.fonts.ready);
+// プレイで見つけた説明。実モデルの返答をゲーム画面で再生し、フリップの部分を並べる。
+const trickDays = ['2026-12-14', '2026-12-15', '2026-12-16'];
+const boards: { puzzle: string; image: string }[] = [];
+for (const trick of tricks.filter((item: { run: number }) => item.run === 1)) {
+  const still = await browser.newPage({ viewport: { width: 390, height: 900 }, deviceScaleFactor: 3, reducedMotion: 'reduce' });
+  await setUp(still, [trick], trickDays[trick.number - 1]);
+  await still.getByRole('textbox').fill(trick.hint);
+  await still.getByRole('button', { name: 'AIに当ててもらう' }).click();
+  const board = still.getByRole('region', { name: 'AIの答え' });
+  await board.getByText(trick.answer, { exact: true }).first().waitFor();
+  await still.waitForTimeout(800);
+  const shot = await board.screenshot();
+  boards.push({ puzzle: trick.puzzle, image: `data:image/png;base64,${shot.toString('base64')}` });
+  await still.close();
+}
+await figure.evaluate((items) => {
+  const figureOf = (id: string, plays: typeof items) => {
+    const section = document.createElement('section');
+    section.className = 'figure';
+    section.id = id;
+    section.innerHTML = plays.map(({ puzzle, image }) =>
+      `<div class="play"><p class="play-topic"><small>お題</small>${puzzle}</p><img src="${image}"></div>`).join('');
+    document.body.append(section);
+  };
+  figureOf('tricks', items.filter(({ puzzle }) => puzzle !== '傘'));
+  figureOf('umbrella', items.filter(({ puzzle }) => puzzle === '傘'));
+}, boards);
 const articleFigures = [
   ['architecture', 'architecture.png'],
   ['blind-comparison', 'blind-comparison.png'],
   ['results', 'results.png'],
+  ['tricks', 'tricks.png'],
+  ['umbrella', 'umbrella.png'],
 ] as const;
 for (const [id, file] of articleFigures) {
   await figure.locator(`#${id}`).screenshot({ path: `${outputDir}/${file}` });

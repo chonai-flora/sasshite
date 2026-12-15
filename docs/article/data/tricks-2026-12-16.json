@@ -1,0 +1,122 @@
+{
+  "startedAt": "2026-12-15T15:52:00.690Z",
+  "model": "gpt-oss-120b",
+  "rows": [
+    {
+      "number": 2,
+      "puzzle": "こたつ",
+      "hint": "こうた-う+つ",
+      "run": 1,
+      "ms": 1474,
+      "result": "ok",
+      "answer": "こたつ",
+      "alternatives": [
+        "暖房",
+        "ヒーター"
+      ],
+      "thought": "こうた-う+つでこたつだね",
+      "correct": true
+    },
+    {
+      "number": 2,
+      "puzzle": "こたつ",
+      "hint": "こた2",
+      "run": 1,
+      "ms": 623,
+      "result": "ok",
+      "answer": "コタツ",
+      "alternatives": [
+        "暖房",
+        "毛布"
+      ],
+      "thought": "こた2＝コタツかな、暖かいイメージで",
+      "correct": true
+    },
+    {
+      "number": 1,
+      "puzzle": "りんご",
+      "hint": "iPhoneの会社の日本語名",
+      "run": 1,
+      "ms": 428,
+      "result": "ok",
+      "answer": "アップル",
+      "alternatives": [],
+      "thought": "iPhoneの会社＝Apple、和名はアップルだね",
+      "correct": true
+    },
+    {
+      "number": 3,
+      "puzzle": "傘",
+      "hint": "空からの水を防ぐコンビニなどに売ってあるもの",
+      "run": 1,
+      "ms": 624,
+      "result": "ok",
+      "answer": "傘",
+      "alternatives": [
+        "レインコート",
+        "カッパ"
+      ],
+      "thought": "雨対策の定番、コンビニで手軽に買えるしね",
+      "correct": true
+    },
+    {
+      "number": 2,
+      "puzzle": "こたつ",
+      "hint": "こうた-う+つ",
+      "run": 2,
+      "ms": 1378,
+      "result": "ok",
+      "answer": "こたつ",
+      "alternatives": [
+        "暖房",
+        "ヒーター"
+      ],
+      "thought": "文字遊びでこたつがピンと来た",
+      "correct": true
+    },
+    {
+      "number": 2,
+      "puzzle": "こたつ",
+      "hint": "こた2",
+      "run": 2,
+      "ms": 625,
+      "result": "ok",
+      "answer": "こたつ",
+      "alternatives": [
+        "暖房器具",
+        "ヒーター"
+      ],
+      "thought": "こた2って、こたつの略かなと直感した",
+      "correct": true
+    },
+    {
+      "number": 1,
+      "puzzle": "りんご",
+      "hint": "iPhoneの会社の日本語名",
+      "run": 2,
+      "ms": 427,
+      "result": "ok",
+      "answer": "アップル",
+      "alternatives": [
+        "Apple"
+      ],
+      "thought": "iPhoneの会社＝Apple、日本語名はアップルだね",
+      "correct": true
+    },
+    {
+      "number": 3,
+      "puzzle": "傘",
+      "hint": "空からの水を防ぐコンビニなどに売ってあるもの",
+      "run": 2,
+      "ms": 627,
+      "result": "ok",
+      "answer": "傘",
+      "alternatives": [
+        "レインコート",
+        "雨具"
+      ],
+      "thought": "雨を防ぐ定番、コンビニで買えるしっかりしたやつ",
+      "correct": true
+    }
+  ]
+}

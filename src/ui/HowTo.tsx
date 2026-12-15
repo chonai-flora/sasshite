@@ -11,7 +11,7 @@ export const HowTo = () => (
     <h3 className={styles.label}>説明の例(お題が「消しゴム」のとき)</h3>
     <dl className={styles.examples}>
       <div>
-        <dt className={styles.exampleTerm}>良い例「間違えるほど小さくなる」</dt>
+        <dt className={styles.exampleTerm}>良い例「書き間違えたときにこする」</dt>
         <dd className={styles.exampleText}>短くて、ほかのものに当てはまりにくい</dd>
       </div>
       <div>

@@ -1,26 +1,23 @@
-import { keyframes, style, styleVariants } from '@vanilla-extract/css';
+import { createVar, keyframes, style, styleVariants } from '@vanilla-extract/css';
 import { vars } from '../shimana-ui/theme/contract.css';
-import { type } from '../theme/sasshite';
+import { set, type } from '../theme/sasshite';
 
 const MOTION = '(prefers-reduced-motion: no-preference)';
 
-export const page = style({
-  maxWidth: '35rem',
-  margin: '0 auto',
-  padding: `${vars.space[3]} ${vars.layout.gutter} ${vars.space[10]}`,
-  display: 'grid',
-  gridTemplateColumns: 'minmax(0, 1fr)',
-  gap: vars.space[4],
-  wordBreak: 'auto-phrase',
-  overflowWrap: 'anywhere',
-});
+// 場面ごとに地の色を変え、出題モニター、スタジオ、解答席、その下の資料の順に積む。
+export const page = style({ wordBreak: 'auto-phrase', overflowWrap: 'anywhere' });
+export const inner = style({ position: 'relative', maxWidth: '35rem', margin: '0 auto', paddingInline: vars.layout.gutter });
 
-export const header = style({
+const monitorColors = { background: set.monitor, color: set.monitorText };
+export const monitorTop = style([monitorColors]);
+export const monitor = style([monitorColors, { paddingBlockEnd: vars.space[8] }]);
+
+export const header = style([inner, {
   display: 'flex',
   alignItems: 'center',
   gap: vars.space[3],
-  minHeight: vars.size.touch,
-});
+  minHeight: vars.space[12],
+}]);
 
 export const logo = style({
   margin: 0,
@@ -29,6 +26,8 @@ export const logo = style({
   fontWeight: vars.fontWeight.regular,
   lineHeight: vars.lineHeight.tight,
   fontFeatureSettings: '"palt"',
+  color: set.desk,
+  transform: 'rotate(-3deg)',
 });
 
 export const meta = style({ margin: 0, fontSize: vars.fontSize.sm, fontVariantNumeric: 'tabular-nums' });
@@ -41,6 +40,7 @@ export const helpLink = style({
   fontSize: vars.fontSize.sm,
   fontWeight: vars.fontWeight.semibold,
   textUnderlineOffset: '0.25em',
+  selectors: { '&:focus-visible': { outlineColor: set.desk } },
 });
 
 export const label = style({
@@ -56,7 +56,8 @@ export const note = style({ margin: 0, fontSize: vars.fontSize.sm, textWrap: 'pr
 
 /* お題とNGワード */
 
-export const topic = style({ display: 'grid', gap: vars.space[2] });
+export const topic = style([inner, { display: 'grid', gap: vars.space[1] }]);
+export const topicLabel = style([label, { color: set.desk }]);
 
 const topicWordBase = style({
   margin: 0,
@@ -77,7 +78,7 @@ const strike = style({
 });
 export const topicUsed = strike;
 
-export const ng = style({ display: 'flex', alignItems: 'baseline', gap: vars.space[2] });
+export const ng = style({ display: 'flex', alignItems: 'baseline', gap: vars.space[2], marginBlock: vars.space[1] });
 export const ngLabel = style([label, { flexShrink: 0 }]);
 export const ngList = style({ display: 'flex', flexWrap: 'wrap', gap: vars.space[2], margin: 0, padding: 0, listStyle: 'none' });
 
@@ -89,8 +90,8 @@ const shake = keyframes({
 
 const ngWordBase = style({
   padding: `${vars.space[1]} ${vars.space[3]}`,
-  background: vars.color.foreground,
-  color: vars.color.surface,
+  background: set.desk,
+  color: vars.color.foreground,
   fontSize: vars.fontSize.lg,
   fontWeight: vars.fontWeight.bold,
   lineHeight: vars.lineHeight.heading,
@@ -99,26 +100,68 @@ export const ngWord = styleVariants({
   idle: [ngWordBase],
   used: [ngWordBase, {
     background: vars.color.accent,
+    color: vars.color.accentForeground,
     '@media': { [MOTION]: { animation: `${shake} ${vars.motion.slow} ${vars.motion.easeInOut}` } },
   }],
 });
 
 /* フリップ */
 
-const boardBase = style({
-  display: 'grid',
-  gridTemplateRows: 'auto 1fr auto',
-  gap: vars.space[3],
-  marginBlock: vars.space[1],
-  padding: vars.space[4],
-  background: vars.color.surface,
-  scrollMarginBlock: vars.space[3],
+// 角度そのものを動かすため、型付きのカスタムプロパティにする。要素を回すと大きな画面で帯の端が見える。
+const rayAngle = createVar({ syntax: '<angle>', inherits: false, initialValue: '-4.5deg' });
+const sweep = keyframes({ to: { vars: { [rayAngle]: '13.5deg' } } });
+const studioBase = style({
+  position: 'relative',
+  // 回答者の負の余白が相殺されて、場面ごと上へずれるのを防ぐ。
+  display: 'flow-root',
+  paddingBlockEnd: vars.space[6],
+  background: set.studio,
+  selectors: {
+    // 放射の帯。はみ出しはclipで切り、上にはみ出す回答者の札は残す。
+    '&::before': {
+      content: '',
+      position: 'absolute',
+      inset: 0,
+      background: `repeating-conic-gradient(from ${rayAngle} at 50% 5rem, ${set.studioRay} 0 9deg, transparent 9deg 18deg)`,
+    },
+  },
+});
+export const studio = styleVariants({
+  still: [studioBase],
+  turning: [studioBase, {
+    '@media': {
+      [MOTION]: {
+        selectors: { '&::before': { animation: `${sweep} 900ms linear infinite` } },
+      },
+    },
+  }],
 });
 
+const boardBase = style({
+  position: 'relative',
+  display: 'grid',
+  gridTemplateRows: 'auto 1fr auto',
+  gap: vars.space[2],
+  padding: vars.space[4],
+  borderRadius: vars.radius.md,
+  background: vars.color.surface,
+  boxShadow: `0 6px 0 ${set.boardEdge}`,
+  scrollMarginBlockStart: vars.space[10],
+});
 // 説明を送った時点で答えの分まで広げ、答えが出た瞬間に入力欄が動かないようにする。
 export const board = styleVariants({
-  empty: [boardBase, { minHeight: '11rem' }],
-  used: [boardBase, { minHeight: '15.5rem' }],
+  empty: [boardBase, { minHeight: '8rem' }],
+  used: [boardBase, { minHeight: '15rem' }],
+});
+
+const flip = keyframes({
+  from: { transform: 'perspective(50rem) rotateX(-88deg)' },
+  '65%': { transform: 'perspective(50rem) rotateX(14deg)' },
+  to: { transform: 'perspective(50rem) rotateX(0)' },
+});
+export const flipIn = style({
+  transformOrigin: '50% 100%',
+  '@media': { [MOTION]: { animation: `${flip} 420ms ${vars.motion.easeOut}` } },
 });
 
 export const boardHead = style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: vars.space[3] });
@@ -156,16 +199,11 @@ export const answerRow = style({
   minHeight: '5rem',
 });
 
-const write = keyframes({ from: { clipPath: 'inset(-20% 100% -20% 0)' }, to: { clipPath: 'inset(-20% 0 -20% 0)' } });
-
 export const answerText = style({
   display: 'block',
   fontFamily: type.marker,
   lineHeight: vars.lineHeight.tight,
   textWrap: 'balance',
-});
-export const writingIn = style({
-  '@media': { [MOTION]: { animation: `${write} 520ms linear 160ms backwards` } },
 });
 export const answerSize = styleVariants({
   short: { fontSize: type.answer },
@@ -180,7 +218,7 @@ const appear = keyframes({ from: { opacity: 0 } });
 const after = (delay: string) => style({
   '@media': { [MOTION]: { animation: `${appear} ${vars.motion.slow} ${vars.motion.easeOut} ${delay} backwards` } },
 });
-export const afterAnswer = after('1250ms');
+export const afterAnswer = after('1200ms');
 export const resultIn = after('0ms');
 
 export const boardFoot = style({
@@ -194,7 +232,14 @@ export const boardFoot = style({
 export const thought = style({ margin: 0 });
 export const candidates = style({ margin: 0, color: vars.color.foregroundMuted });
 
-/* 入力 */
+/* 解答席 */
+
+export const desk = style({
+  position: 'relative',
+  paddingBlock: `${vars.space[3]} ${vars.space[6]}`,
+  background: set.desk,
+  borderBlockStart: `${vars.space[2]} solid ${set.deskEdge}`,
+});
 
 export const form = style({ display: 'grid', gap: vars.space[2] });
 export const fieldHead = style({ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: vars.space[3] });
@@ -206,7 +251,7 @@ export const textarea = style({
   width: '100%',
   padding: vars.space[3],
   border: `${vars.border.strongWidth} solid ${vars.color.foreground}`,
-  borderRadius: 0,
+  borderRadius: vars.radius.md,
   background: vars.color.surface,
   color: vars.color.foreground,
   fontSize: vars.fontSize.lg,
@@ -214,12 +259,13 @@ export const textarea = style({
   resize: 'none',
   fieldSizing: 'content',
   minHeight: '4.75rem',
-  scrollMarginBlockEnd: vars.space[20],
+  // キーボードを出したとき、上の回答者と下のボタンまで見える位置で止める。
+  scrollMarginBlock: `16rem ${vars.space[20]}`,
   selectors: {
     '&::placeholder': { color: vars.color.foregroundMuted, opacity: 1 },
     '&:focus-visible': { outline: `${vars.border.strongWidth} solid ${vars.color.foreground}`, outlineOffset: 0 },
     '&[aria-invalid="true"]': { borderColor: vars.color.accent, outlineColor: vars.color.accent },
-    '&:read-only': { background: vars.color.surfaceSubtle },
+    '&:read-only': { background: vars.color.background },
   },
 });
 
@@ -233,21 +279,46 @@ export const statusLine = style({
 });
 export const fieldNote = style({ margin: 0, minHeight: '1.5rem', fontSize: vars.fontSize.sm });
 export const fieldError = style([fieldNote, { color: vars.color.destructive, fontWeight: vars.fontWeight.bold }]);
-export const submit = style({ minHeight: '3.25rem', borderRadius: 0, fontSize: vars.fontSize.lg, fontWeight: vars.fontWeight.bold });
+
+// 早押しボタン。押せる間だけ出っ張り、押した後と押せない間は沈む。
+const PRESS = '5px';
+const sunk = { transform: `translateY(${PRESS})`, boxShadow: `0 0 0 ${set.buttonEdge}` };
+export const submit = style({
+  minHeight: '3.5rem',
+  marginBlockEnd: PRESS,
+  borderRadius: vars.radius.lg,
+  background: vars.color.accent,
+  boxShadow: `0 ${PRESS} 0 ${set.buttonEdge}`,
+  fontSize: vars.fontSize.xl,
+  fontWeight: type.heavy,
+  transitionProperty: 'transform, box-shadow, background-color',
+  selectors: {
+    '&:hover:not(:disabled)': { background: vars.color.accent },
+    '&:active:not(:disabled)': sunk,
+    '&[aria-disabled="true"]': sunk,
+    '&:disabled': { ...sunk, opacity: 1, background: set.deskEdge, color: vars.color.foregroundMuted },
+  },
+});
 
 /* これまでの説明 */
 
-export const attempts = style({ display: 'grid', gap: vars.space[3], margin: `${vars.space[2]} 0 0`, padding: 0, listStyle: 'none' });
-export const attempt = style({ display: 'grid', gridTemplateColumns: `${vars.space[8]} minmax(0, 1fr)`, gap: vars.space[3] });
-export const attemptMark = style({ width: vars.space[8], height: vars.space[8], padding: vars.space[1], background: vars.color.surface, strokeWidth: 3.5 });
-export const attemptHint = style({ margin: 0, fontSize: vars.fontSize.sm, overflowWrap: 'anywhere' });
+export const attempts = style({ display: 'grid', gap: vars.space[4], margin: `${vars.space[2]} 0 0`, padding: 0, listStyle: 'none' });
+export const attempt = style({ display: 'grid', justifyItems: 'start', gap: vars.space[1] });
+export const attemptHint = style({ margin: 0, fontSize: vars.fontSize.sm });
 export const attemptAnswer = style({
+  display: 'flex',
+  alignItems: 'center',
+  gap: vars.space[3],
   margin: 0,
+  padding: `${vars.space[2]} ${vars.space[4]}`,
+  borderRadius: vars.radius.sm,
+  background: vars.color.surface,
+  boxShadow: `0 3px 0 ${set.boardEdge}`,
   fontFamily: type.marker,
   fontSize: vars.fontSize.xl,
   lineHeight: vars.lineHeight.heading,
-  textWrap: 'balance',
 });
+export const attemptMark = style({ width: vars.space[6], height: vars.space[6], flexShrink: 0, strokeWidth: 4 });
 
 /* 結果 */
 
@@ -261,12 +332,30 @@ export const title = style({
   letterSpacing: vars.letterSpacing.tight,
   selectors: { '&:focus': { outline: 'none' } },
 });
+const stamp = keyframes({ from: { opacity: 0, transform: 'scale(1.6) rotate(-6deg)' }, '70%': { opacity: 1, transform: 'scale(0.96)' } });
+export const stampIn = style({
+  transformOrigin: '20% 50%',
+  '@media': { [MOTION]: { animation: `${stamp} 320ms ${vars.motion.easeOut}` } },
+});
+export const scores = style({ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: vars.space[2], margin: 0 });
+export const score = style({ padding: `${vars.space[2]} ${vars.space[3]}`, borderRadius: vars.radius.md, background: set.monitor, color: set.monitorText });
+export const scoreName = style({ fontSize: vars.fontSize.sm });
+export const scoreValue = style({
+  margin: 0,
+  color: set.desk,
+  fontSize: type.topicLong,
+  fontWeight: type.heavy,
+  lineHeight: vars.lineHeight.tight,
+  fontVariantNumeric: 'tabular-nums',
+});
+export const scoreUnit = style({ marginInlineStart: vars.space[1], fontSize: vars.fontSize.md, fontWeight: vars.fontWeight.bold });
 export const lead = style({ margin: `${vars.space[2]} 0 0` });
 export const share = style({ display: 'grid', gap: vars.space[3] });
 export const shareText = style({
   margin: 0,
   padding: vars.space[3],
-  background: vars.color.surfaceSubtle,
+  borderRadius: vars.radius.md,
+  background: vars.color.surface,
   fontFamily: vars.font.sans,
   fontSize: vars.fontSize.sm,
   whiteSpace: 'pre-wrap',
@@ -275,20 +364,33 @@ export const shareText = style({
 
 /* ほかの日のお題 */
 
-export const otherList = style({ margin: `${vars.space[2]} 0 0`, padding: 0, listStyle: 'none', borderBlockStart: `${vars.border.width} solid ${vars.color.foreground}` });
-export const other = style({
-  minHeight: vars.size.controlLg,
-  justifyContent: 'space-between',
+export const otherList = style({
+  display: 'grid',
+  gridTemplateColumns: 'repeat(auto-fill, minmax(9rem, 1fr))',
   gap: vars.space[3],
-  paddingInline: 0,
-  borderRadius: 0,
-  borderBlockEndColor: vars.color.foreground,
+  margin: `${vars.space[2]} 0 0`,
+  padding: 0,
+  listStyle: 'none',
 });
-export const otherMeta = style({ fontSize: vars.fontSize.sm, fontWeight: vars.fontWeight.regular });
+export const other = style({
+  minHeight: vars.space[16],
+  flexDirection: 'column',
+  alignItems: 'flex-start',
+  gap: vars.space[2],
+  paddingInline: vars.space[3],
+  background: vars.color.surface,
+  boxShadow: `0 4px 0 ${set.boardEdge}`,
+  selectors: {
+    '&:hover:not(:disabled)': { background: vars.color.surface },
+    '&:active:not(:disabled)': { transform: 'translateY(4px)', boxShadow: `0 0 0 ${set.boardEdge}` },
+  },
+});
+export const otherMeta = style({ fontSize: vars.fontSize.xs, fontWeight: vars.fontWeight.regular });
 
 /* 遊び方とフッター */
 
-export const back = style({ borderRadius: 0 });
+export const floor = style([inner, { display: 'grid', gap: vars.space[8], paddingBlock: vars.space[6] }]);
+export const back = style({ background: vars.color.surface });
 
 export const section = style({ display: 'grid', gap: vars.space[2], wordBreak: 'normal', scrollMarginBlockStart: vars.space[4] });
 export const sectionTitle = style({ margin: 0, fontSize: vars.fontSize.lg, fontWeight: vars.fontWeight.bold, lineHeight: vars.lineHeight.heading });
@@ -297,14 +399,8 @@ export const examples = style({ display: 'grid', gap: vars.space[2], margin: 0 }
 export const exampleText = style({ margin: 0, fontSize: vars.fontSize.sm });
 export const exampleTerm = style({ fontSize: vars.fontSize.sm, fontWeight: vars.fontWeight.semibold });
 
-export const footer = style({
-  display: 'grid',
-  gap: vars.space[1],
-  paddingBlockStart: vars.space[4],
-  borderBlockStart: `${vars.border.width} solid ${vars.color.border}`,
-  color: vars.color.foregroundMuted,
-  wordBreak: 'normal',
-});
+export const footerBand = style([monitorColors, { paddingBlock: vars.space[6] }]);
+export const footer = style([inner, { display: 'grid', gap: vars.space[1], wordBreak: 'normal' }]);
 
 export const srOnly = style({
   position: 'absolute',

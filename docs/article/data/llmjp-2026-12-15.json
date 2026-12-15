@@ -1,0 +1,116 @@
+[
+  {
+    "model": "gpt-oss-120b",
+    "hint": "丸くて甘い",
+    "place": "system",
+    "ms": 707,
+    "status": 200,
+    "promptTokens": 347,
+    "content": "{\"answer\":\"ドーナツ\",\"alternatives\":[\"キャンディ\",\"マカロン\"],\"thought\":\"丸くて甘いってドーナツが真っ先に思い浮かんだ\"}"
+  },
+  {
+    "model": "llm-jp-3.1-8x13b-instruct4",
+    "hint": "丸くて甘い",
+    "place": "system",
+    "ms": 424,
+    "status": 200,
+    "promptTokens": 51,
+    "content": "{\"answer\": \"このヒントから考えられる答えは「りんご」です。りんごは丸くて甘い果物として知られています。\"}"
+  },
+  {
+    "model": "llm-jp-3.1-8x13b-instruct4",
+    "hint": "白雪姫が毒入りのを食べた",
+    "place": "user",
+    "ms": 424,
+    "status": 200,
+    "promptTokens": 243,
+    "content": "{\"answer\":\"リンゴ\",\"alternatives\":[\"毒\",\"白雪姫\",\"毒入り\"],\"thought\":\"「白雪姫が毒入りのを食べた」というヒントから、毒が入っていた果物を連想しました。\"}",
+    "puzzle": "りんご",
+    "valid": true,
+    "correct": true
+  },
+  {
+    "model": "llm-jp-3.1-8x13b-instruct4",
+    "hint": "丸くて甘い",
+    "place": "user",
+    "ms": 427,
+    "status": 200,
+    "promptTokens": 239,
+    "content": "{\"answer\":\"飴\",\"alternatives\":[\"キャンディ\",\"ガム\"],\"thought\":\"甘いお菓子で丸いものといえば飴かな?\"}",
+    "puzzle": "りんご",
+    "valid": true,
+    "correct": false
+  },
+  {
+    "model": "llm-jp-3.1-8x13b-instruct4",
+    "hint": "入ると出られなくなる机",
+    "place": "user",
+    "ms": 637,
+    "status": 200,
+    "promptTokens": 242,
+    "content": "{\"answer\":\"四次元ポケット\",\"alternatives\":[\"机\",\"引き出し\",\"押入れ\"],\"thought\":\"机が四次元でつながってて、物を入れると出てこなくなるってこと?ドラえもんの秘密道具にそんなのあったような。\"}",
+    "puzzle": "こたつ",
+    "valid": true,
+    "correct": false
+  },
+  {
+    "model": "llm-jp-3.1-8x13b-instruct4",
+    "hint": "四角くて暖かい",
+    "place": "user",
+    "ms": 435,
+    "status": 200,
+    "promptTokens": 239,
+    "content": "{\"answer\":\"こたつ\",\"alternatives\":[\"ストーブ\",\"ヒーター\"],\"thought\":\"暖かくて四角といえばこたつかな\"}",
+    "puzzle": "こたつ",
+    "valid": true,
+    "correct": true
+  },
+  {
+    "model": "llm-jp-3.1-8x13b-instruct4",
+    "hint": "たまやと叫びながら見上げる",
+    "place": "user",
+    "ms": 435,
+    "status": 200,
+    "promptTokens": 242,
+    "content": "{\"answer\":\"花火大会\",\"alternatives\":[\"祭り\",\"夜空\"],\"thought\":\"「たまや」は江戸時代の花火師の屋号。花火大会で観客が呼ぶ声。\"}",
+    "puzzle": "花火",
+    "valid": true,
+    "correct": false
+  },
+  {
+    "model": "llm-jp-3.1-8x13b-instruct4",
+    "hint": "大きくて音がする",
+    "place": "user",
+    "ms": 434,
+    "status": 200,
+    "promptTokens": 240,
+    "content": "{\"answer\":\"花火\",\"alternatives\":[\"太鼓\",\"車\"],\"thought\":\"大きくて音がするのは花火かな?でも太鼓や車も大きい音がするし...\"}",
+    "puzzle": "花火",
+    "valid": true,
+    "correct": true
+  },
+  {
+    "model": "llm-jp-3.1-8x13b-instruct4",
+    "hint": "コンビニ弁当を渡す前に店員が使う",
+    "place": "user",
+    "ms": 840,
+    "status": 200,
+    "promptTokens": 244,
+    "content": "{\"answer\":\"トング\",\"alternatives\":[\"箸\",\"スプーン\",\"フォーク\"],\"thought\":\"コンビニ弁当を渡す前に店員が使う道具、ということで、トングだと思いました。「箸」は弁当に付属しているもの、「スプーン」「フォーク」は弁当に付属しているか、そもそも弁当には付属しないことが多いため、除外しました。\"}",
+    "puzzle": "電子レンジ",
+    "valid": true,
+    "correct": false
+  },
+  {
+    "model": "llm-jp-3.1-8x13b-instruct4",
+    "hint": "四角くて便利な機械",
+    "place": "user",
+    "ms": 432,
+    "status": 200,
+    "promptTokens": 241,
+    "content": "{\"answer\":\"スマートフォン\",\"alternatives\":[\"タブレット\",\"パソコン\"],\"thought\":\"四角くて便利な機械っていったらスマホかな?\"}",
+    "puzzle": "電子レンジ",
+    "valid": true,
+    "correct": false
+  }
+]

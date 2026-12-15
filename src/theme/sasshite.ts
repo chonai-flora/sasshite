@@ -8,6 +8,7 @@ const white = ok(100, 0, 0);
 const sky = ok(85, 0.07, 222);
 const skyLight = ok(92, 0.038, 222);
 const skyDeep = ok(79, 0.075, 224);
+const yellow = ok(87, 0.165, 92);
 // 採点の赤ペン。○×とNGワードの検出だけに使う。
 const redPen = ok(56, 0.215, 27);
 // 空色の地に置く警告文は、赤ペンのままでは4.5:1に届かない。
@@ -15,11 +16,11 @@ const redDark = ok(43, 0.165, 27);
 
 export const studio: Mode = {
   color: {
-    background: sky,
+    background: skyLight,
     foreground: ink,
     surface: white,
     surfaceRaised: white,
-    surfaceSubtle: skyLight,
+    surfaceSubtle: sky,
     foregroundMuted: inkSoft,
     border: ok(73, 0.07, 226),
     borderStrong: ok(45, 0.05, 240),
@@ -46,6 +47,18 @@ export const studio: Mode = {
   },
   shadow: { floating: 'none', overlay: 'none' },
 };
+
+// 番組のセットの色。場面ごとの地に使い、文字の色には出題モニターの上の黄だけを使う。
+export const set = {
+  monitor: ok(26, 0.055, 262),
+  monitorText: white,
+  studio: sky,
+  studioRay: ok(80, 0.085, 224),
+  desk: yellow,
+  deskEdge: ok(74, 0.15, 80),
+  boardEdge: ok(66, 0.06, 232),
+  buttonEdge: ok(40, 0.16, 27),
+} as const;
 
 // 基盤の契約にない、この作品だけの文字の値。
 export const type = {

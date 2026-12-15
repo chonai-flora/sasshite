@@ -1,20 +1,22 @@
 import { useRef, useState } from 'react';
 import type { Ref } from 'react';
 import { flushSync } from 'react-dom';
-import { dateLabelOf, findViolation, isFinished } from '../game/rules';
+import { HINT_LIMIT, charCount, dateLabelOf, findViolation, isFinished } from '../game/rules';
 import type { Puzzle } from '../game/puzzles';
 import { Button } from '../shimana-ui/ui/button/Button';
 import { AnswerBoard } from './AnswerBoard';
 import { AttemptList } from './AttemptList';
+import type { Mood } from './Answerer';
 import * as styles from './game.css';
 import { HintForm } from './HintForm';
+import { HowTo } from './HowTo';
 import { OtherPuzzles } from './OtherPuzzles';
 import { PuzzleCard } from './PuzzleCard';
 import { Result } from './Result';
 import { useDailyGame } from './useDailyGame';
 
-// 答えを書いて○×を付け終えるまでの時間。marks.css.tsのcircleの終わりに合わせる。
-const REVEAL_MS = 1400;
+// フリップを出して○×を付け終えるまでの時間。marks.css.tsのcircleの終わりに合わせる。
+const REVEAL_MS = 1300;
 
 const waitForReveal = () => matchMedia('(prefers-reduced-motion: reduce)').matches
   ? Promise.resolve()
@@ -35,11 +37,19 @@ export const Game = ({ number, today, puzzle, headingRef, quotaEmpty, onSent, on
   const [fresh, setFresh] = useState(false);
   // 採点が終わるまで入力欄を残す。先に結果へ切り替えると、○×より前に正解だと分かってしまう。
   const [revealing, setRevealing] = useState(false);
-  const boardRef = useRef<HTMLElement>(null);
+  const boardRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const finished = isFinished(attempts) && !revealing;
   const violation = finished ? undefined : findViolation(hint, puzzle);
   const latest = attempts.at(-1);
+
+  const moodOf = (): Mood => {
+    if (status.kind === 'sending') return 'thinking';
+    if (revealing) return 'answering';
+    if (violation) return 'startled';
+    if (latest && (finished || hint === '')) return latest.correct ? 'correct' : 'wrong';
+    return 'listening';
+  };
 
   const handleSubmit = async () => {
     boardRef.current?.scrollIntoView({ block: 'nearest' });
@@ -67,6 +77,8 @@ export const Game = ({ number, today, puzzle, headingRef, quotaEmpty, onSent, on
       <AnswerBoard
         attempts={attempts}
         sendingHint={status.kind === 'sending' ? hint.trim() : undefined}
+        mood={moodOf()}
+        gaze={Math.min(charCount(hint) / HINT_LIMIT, 1)}
         fresh={fresh}
         revealing={revealing}
         boardRef={boardRef}
@@ -75,33 +87,49 @@ export const Game = ({ number, today, puzzle, headingRef, quotaEmpty, onSent, on
         {status.kind === 'sending' && 'AIが考えています。'}
         {fresh && status.kind === 'idle' && latest && `AIの答えは「${latest.answer}」。${latest.correct ? '正解' : 'はずれ'}。`}
       </p>
-      {finished ? (
-        <>
-          <Result number={number} puzzle={puzzle} attempts={attempts} fresh={fresh} titleRef={titleRef} />
-          {attempts.length > 1 && <AttemptList heading="各回の記録" attempts={attempts} />}
-          <OtherPuzzles today={today} current={number} onSelect={onSelect} />
-        </>
-      ) : (
-        <>
-          <HintForm
-            hint={hint}
-            onChange={setHint}
-            violation={violation}
-            round={revealing ? attempts.length : attempts.length + 1}
-            status={status}
-            revealing={revealing}
-            quotaEmpty={quotaEmpty}
-            onSubmit={handleSubmit}
-          />
-          <AttemptList heading="これまでの説明" attempts={attempts.slice(0, -1)} />
-          {/* 推理中に切り替えると、枠だけ使って答えが記録されないため止める。 */}
-          {number !== today && (
-            <Button variant="outline" size="lg" className={styles.back} disabled={status.kind === 'sending' || revealing} onClick={() => onSelect(today)}>
-              今日のお題に戻る
-            </Button>
+      <div className={styles.desk}>
+        <div className={styles.inner}>
+          {finished ? (
+            <Result number={number} puzzle={puzzle} attempts={attempts} fresh={fresh} titleRef={titleRef} />
+          ) : (
+            <HintForm
+              hint={hint}
+              onChange={setHint}
+              violation={violation}
+              round={revealing ? attempts.length : attempts.length + 1}
+              status={status}
+              revealing={revealing}
+              quotaEmpty={quotaEmpty}
+              onSubmit={handleSubmit}
+            />
           )}
-        </>
-      )}
+        </div>
+      </div>
+      <div className={styles.floor}>
+        {finished ? (
+          <>
+            {attempts.length > 1 && <AttemptList heading="各回の記録" attempts={attempts} />}
+            <OtherPuzzles today={today} current={number} onSelect={onSelect} />
+          </>
+        ) : (
+          <>
+            {!revealing && <AttemptList heading="これまでの説明" attempts={attempts.slice(0, -1)} />}
+            {/* 推理中に切り替えると、枠だけ使って答えが記録されないため止める。 */}
+            {number !== today && (
+              <Button
+                variant="outline"
+                size="lg"
+                className={styles.back}
+                disabled={status.kind === 'sending' || revealing}
+                onClick={() => onSelect(today)}
+              >
+                今日のお題に戻る
+              </Button>
+            )}
+          </>
+        )}
+        <HowTo />
+      </div>
     </>
   );
 };

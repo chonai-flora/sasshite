@@ -27,15 +27,21 @@ export const Result = ({ number, puzzle, attempts, fresh, titleRef }: {
     <section className={`${styles.result} ${fresh ? styles.resultIn : ''}`} aria-labelledby="result-heading">
       <div className={styles.titleRow}>
         <div>
-          <h2 className={styles.title} id="result-heading" ref={titleRef} tabIndex={-1}>{title}</h2>
-          <p className={styles.lead}>
-            {solved
-              ? `${attempts.length}回目で正解。合計${totalChars(attempts)}文字。`
-              : `${attempts.length}回とも「${puzzle.answer.label}」は伝わりませんでした。`}
-          </p>
+          <h2 className={`${styles.title} ${fresh ? styles.stampIn : ''}`} id="result-heading" ref={titleRef} tabIndex={-1}>{title}</h2>
+          {!solved && <p className={styles.lead}>「{puzzle.answer.label}」は伝わりませんでした。</p>}
         </div>
         {title === BEST_TITLE.label && <FlowerMark drawn={fresh} />}
       </div>
+      <dl className={styles.scores}>
+        <div className={styles.score}>
+          <dt className={styles.scoreName}>{solved ? '正解した回' : '挑戦した回数'}</dt>
+          <dd className={styles.scoreValue}>{attempts.length}<span className={styles.scoreUnit}>{solved ? '回目' : '回'}</span></dd>
+        </div>
+        <div className={styles.score}>
+          <dt className={styles.scoreName}>合計文字数</dt>
+          <dd className={styles.scoreValue}>{totalChars(attempts)}<span className={styles.scoreUnit}>文字</span></dd>
+        </div>
+      </dl>
       <div className={styles.share}>
         <pre className={styles.shareText}>{shareText}</pre>
         <Button size="lg" fullWidth className={styles.submit} onClick={copy}>

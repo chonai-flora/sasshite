@@ -18,7 +18,7 @@ export const OtherPuzzles = ({ today, current, onSelect }: {
   if (numbers.length === 0) return null;
   return (
     <section aria-labelledby="others-heading">
-      <h2 className={styles.label} id="others-heading">ほかの日のお題で遊ぶ</h2>
+      <h2 className={styles.sectionTitle} id="others-heading">ほかの日のお題で遊ぶ</h2>
       <ul className={styles.otherList}>
         {numbers.map((number) => (
           <li key={number}>

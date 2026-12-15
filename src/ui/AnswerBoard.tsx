@@ -1,6 +1,9 @@
 import type { Ref } from 'react';
 import { ATTEMPT_LIMIT, isFinished } from '../game/rules';
 import type { Attempt } from '../game/rules';
+import { Answerer, Hands } from './Answerer';
+import type { Mood } from './Answerer';
+import { Confetti } from './Confetti';
 import * as styles from './game.css';
 import { Encircle, Mark, Scribble } from './marks';
 
@@ -33,7 +36,7 @@ const Answered = ({ attempt, fresh }: { attempt: Attempt; fresh: boolean }) => (
       <p className={styles.quoted}>「{attempt.hint}」</p>
       <div className={styles.answerRow}>
         <p className={styles.answerFrame}>
-          <span className={`${styles.answerText} ${sizeOf(attempt.answer)} ${fresh ? styles.writingIn : ''}`}>{attempt.answer}</span>
+          <span className={`${styles.answerText} ${sizeOf(attempt.answer)}`}>{attempt.answer}</span>
           {attempt.correct && <Encircle drawn={fresh} />}
         </p>
         {!attempt.correct && <span className={styles.answerCross}><Mark correct={false} drawn={fresh} /></span>}
@@ -49,32 +52,47 @@ const Answered = ({ attempt, fresh }: { attempt: Attempt; fresh: boolean }) => (
   </>
 );
 
-export const AnswerBoard = ({ attempts, sendingHint, fresh, revealing, boardRef }: {
+export const AnswerBoard = ({ attempts, sendingHint, mood, gaze, fresh, revealing, boardRef }: {
   attempts: readonly Attempt[];
   sendingHint?: string;
+  mood: Mood;
+  gaze: number;
   fresh: boolean;
   revealing: boolean;
-  boardRef: Ref<HTMLElement>;
+  boardRef: Ref<HTMLDivElement>;
 }) => {
   const latest = attempts.at(-1);
+  const sending = sendingHint !== undefined;
   return (
-    <section className={styles.board[latest || sendingHint !== undefined ? 'used' : 'empty']} aria-labelledby="board-heading" ref={boardRef}>
-      <div className={styles.boardHead}>
-        <h2 className={styles.label} id="board-heading">AIの答え</h2>
-        <Slots attempts={attempts} revealing={revealing} />
+    <section className={styles.studio[sending ? 'turning' : 'still']} aria-labelledby="board-heading">
+      {fresh && !revealing && latest?.correct && <Confetti />}
+      <div className={styles.inner}>
+        <Answerer mood={mood} gaze={gaze} />
+        <div
+          // 答えが届くたびに作り直し、フリップを出す動きを最初から再生する。
+          key={sending ? 'sending' : attempts.length}
+          ref={boardRef}
+          className={`${styles.board[latest || sending ? 'used' : 'empty']} ${fresh && !sending ? styles.flipIn : ''}`}
+        >
+          <Hands />
+          <div className={styles.boardHead}>
+            <h2 className={styles.label} id="board-heading">AIの答え</h2>
+            <Slots attempts={attempts} revealing={revealing} />
+          </div>
+          {sending ? (
+            <div className={styles.boardBody}>
+              <p className={styles.quoted}>「{sendingHint}」</p>
+              <div className={styles.answerRow}><Scribble /></div>
+            </div>
+          ) : latest ? (
+            <Answered attempt={latest} fresh={fresh} />
+          ) : (
+            <div className={styles.boardBody}>
+              <p className={styles.boardEmpty}>AIはお題を知りません。説明だけを読んで、ここに答えを書きます。</p>
+            </div>
+          )}
+        </div>
       </div>
-      {sendingHint !== undefined ? (
-        <div className={styles.boardBody}>
-          <p className={styles.quoted}>「{sendingHint}」</p>
-          <div className={styles.answerRow}><Scribble /></div>
-        </div>
-      ) : latest ? (
-        <Answered key={attempts.length} attempt={latest} fresh={fresh} />
-      ) : (
-        <div className={styles.boardBody}>
-          <p className={styles.boardEmpty}>AIはお題を知りません。説明だけを読んで、ここに答えを書きます。</p>
-        </div>
-      )}
     </section>
   );
 };

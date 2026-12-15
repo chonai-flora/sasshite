@@ -13,7 +13,7 @@
     "build": "tsc --noEmit && vite build",
     "test": "vitest run src",
     "test:worker": "vitest run --config vitest.worker.config.ts",
-    "measure:ai": "bun --env-file=.dev.vars run vitest run tests/live/",
+    "measure:ai": "bun --env-file=.dev.vars run vitest run tests/live/sakura",
     "dev:worker": "wrangler dev",
     "build:og": "bun scripts/og-image.ts",
     "types:worker": "wrangler types --include-runtime false --strict-vars false",

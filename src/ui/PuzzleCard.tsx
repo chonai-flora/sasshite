@@ -12,8 +12,9 @@ export const PuzzleCard = ({ puzzle, heading, headingRef, violation }: {
   const { label } = puzzle.answer;
   const size = styles.topicWord[label.length <= 4 ? 'short' : 'long'];
   return (
-    <section className={styles.topic} aria-labelledby="puzzle-heading">
-      <h2 className={styles.label} id="puzzle-heading" ref={headingRef} tabIndex={-1}>{heading}</h2>
+    <section className={styles.monitor} aria-labelledby="puzzle-heading">
+      <div className={styles.topic}>
+      <h2 className={styles.topicLabel} id="puzzle-heading" ref={headingRef} tabIndex={-1}>{heading}</h2>
       <p className={violation?.kind === 'answer' ? `${size} ${styles.topicUsed}` : size}>{label}</p>
       <div className={styles.ng}>
         <h3 className={styles.ngLabel} id="ng-heading">NGワード</h3>
@@ -29,6 +30,7 @@ export const PuzzleCard = ({ puzzle, heading, headingRef, violation }: {
         </ul>
       </div>
       <p className={styles.note}>お題もNGワードも使わずに説明してください。</p>
+      </div>
     </section>
   );
 };

@@ -6,16 +6,16 @@ export const AttemptList = ({ heading, attempts }: { heading: string; attempts: 
   if (attempts.length === 0) return null;
   return (
     <section aria-labelledby="attempts-heading">
-      <h2 className={styles.label} id="attempts-heading">{heading}</h2>
+      <h2 className={styles.sectionTitle} id="attempts-heading">{heading}</h2>
       <ol className={styles.attempts}>
         {attempts.map((attempt, index) => (
           <li key={index} className={styles.attempt}>
-            <span className={styles.attemptMark}><Mark correct={attempt.correct} /></span>
-            <div>
-              <p className={styles.attemptHint}>「{attempt.hint}」</p>
-              <p className={styles.attemptAnswer}>{attempt.answer}</p>
+            <p className={styles.attemptHint}>「{attempt.hint}」</p>
+            <p className={styles.attemptAnswer}>
+              <span>{attempt.answer}</span>
+              <span className={styles.attemptMark}><Mark correct={attempt.correct} /></span>
               <span className={styles.srOnly}>{attempt.correct ? '正解' : 'はずれ'}</span>
-            </div>
+            </p>
           </li>
         ))}
       </ol>

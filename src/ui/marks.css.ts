@@ -33,11 +33,11 @@ const draw = (length: number) => keyframes({
   to: { strokeDasharray: `${length}px ${length}px`, strokeDashoffset: 0, opacity: 1 },
 });
 
-// 答えを書き終えて一拍おいてから採点する。時間はgame.css.tsのwriteと揃える。
+// フリップを出して一拍おいてから採点する。時間はgame.css.tsのflipInと揃える。
 const strokes = {
-  circle: { length: 900, duration: '480ms', delay: '900ms' },
-  first: { length: 90, duration: '140ms', delay: '900ms' },
-  second: { length: 90, duration: '140ms', delay: '1080ms' },
+  circle: { length: 900, duration: '420ms', delay: '850ms' },
+  first: { length: 90, duration: '140ms', delay: '850ms' },
+  second: { length: 90, duration: '140ms', delay: '1010ms' },
   swirl: { length: 260, duration: '450ms', delay: '200ms' },
   petals: { length: 420, duration: '650ms', delay: '650ms' },
 };

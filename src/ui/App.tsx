@@ -3,7 +3,6 @@ import { flushSync } from 'react-dom';
 import { dateLabelOf, puzzleNumberAt, puzzleOf } from '../game/rules';
 import { Game } from './Game';
 import * as styles from './game.css';
-import { HowTo } from './HowTo';
 import { useQuota } from './useQuota';
 import type { QuotaState } from './useQuota';
 
@@ -39,10 +38,12 @@ export const App = () => {
 
   return (
     <main className={styles.page}>
-      <header className={styles.header}>
+      <header className={styles.monitorTop}>
+        <div className={styles.header}>
         <h1 className={styles.logo}>察して！</h1>
         <p className={styles.meta}>#{number} {dateLabelOf(number)}</p>
         <a className={styles.helpLink} href="#howto">遊び方</a>
+        </div>
       </header>
       <Game
         key={number}
@@ -54,12 +55,13 @@ export const App = () => {
         onSent={refresh}
         onSelect={select}
       />
-      <HowTo />
-      <footer className={styles.footer}>
+      <footer className={styles.footerBand}>
+        <div className={styles.footer}>
         <p className={styles.note}>{quotaText(quota)}</p>
         <p className={styles.note}>
           推理はさくらのAI Engine(gpt-oss-120b)が行います。AIに渡すのは説明と外れた答えだけで、お題は伝えていません。正解かどうかはゲームのルールで判定します。
         </p>
+        </div>
       </footer>
     </main>
   );

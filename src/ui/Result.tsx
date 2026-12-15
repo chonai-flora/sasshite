@@ -1,7 +1,6 @@
-import { useState } from 'react';
 import type { Ref } from 'react';
 import type { Puzzle } from '../game/puzzles';
-import { BEST_TITLE, shareTextOf, titleOf, totalChars } from '../game/rules';
+import { BEST_TITLE, shareTextOf, titleOf, totalChars, xPostUrlOf } from '../game/rules';
 import type { Attempt } from '../game/rules';
 import { Button } from '../shimana-ui/ui/button/Button';
 import * as styles from './game.css';
@@ -14,14 +13,9 @@ export const Result = ({ number, puzzle, attempts, fresh, titleRef }: {
   fresh: boolean;
   titleRef: Ref<HTMLHeadingElement>;
 }) => {
-  const [copied, setCopied] = useState<'idle' | 'done' | 'failed'>('idle');
   const solved = attempts.some((attempt) => attempt.correct);
   const title = titleOf(attempts);
   const shareText = shareTextOf(number, attempts, location.origin);
-
-  const copy = () => {
-    navigator.clipboard.writeText(shareText).then(() => setCopied('done'), () => setCopied('failed'));
-  };
 
   return (
     <section className={`${styles.result} ${fresh ? styles.resultIn : ''}`} aria-labelledby="result-heading">
@@ -44,12 +38,9 @@ export const Result = ({ number, puzzle, attempts, fresh, titleRef }: {
       </dl>
       <div className={styles.share}>
         <pre className={styles.shareText}>{shareText}</pre>
-        <Button size="lg" fullWidth className={styles.submit} onClick={copy}>
-          {copied === 'done' ? 'コピーしました' : '結果をコピーする'}
+        <Button asChild size="lg" fullWidth className={styles.submit}>
+          <a href={xPostUrlOf(shareText)} target="_blank" rel="noopener noreferrer">結果をXで共有する</a>
         </Button>
-        <p className={styles.statusLine} role="status">
-          {copied === 'failed' ? 'コピーできませんでした。上の文を選んでコピーしてください。' : ''}
-        </p>
       </div>
       <p className={styles.note}>次のお題は明日0時(日本時間)に出ます。</p>
     </section>

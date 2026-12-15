@@ -102,3 +102,5 @@ export const shareTextOf = (number: number, attempts: readonly Attempt[], url: s
     url,
   ].join('\n');
 };
+
+export const xPostUrlOf = (text: string) => `https://x.com/intent/post?text=${encodeURIComponent(text)}`;

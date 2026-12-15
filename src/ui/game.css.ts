@@ -351,6 +351,7 @@ export const scoreValue = style({
 export const scoreUnit = style({ marginInlineStart: vars.space[1], fontSize: vars.fontSize.md, fontWeight: vars.fontWeight.bold });
 export const lead = style({ margin: `${vars.space[2]} 0 0` });
 export const share = style({ display: 'grid', gap: vars.space[3] });
+export const shareButton = style({ justifySelf: 'start' });
 export const shareText = style({
   margin: 0,
   padding: vars.space[3],

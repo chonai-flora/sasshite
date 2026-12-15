@@ -4,7 +4,7 @@ import { BEST_TITLE, shareTextOf, titleOf, totalChars, xPostUrlOf } from '../gam
 import type { Attempt } from '../game/rules';
 import { Button } from '../shimana-ui/ui/button/Button';
 import * as styles from './game.css';
-import { FlowerMark } from './marks';
+import { FlowerMark, XLogo } from './marks';
 
 export const Result = ({ number, puzzle, attempts, fresh, titleRef }: {
   number: number;
@@ -38,8 +38,8 @@ export const Result = ({ number, puzzle, attempts, fresh, titleRef }: {
       </dl>
       <div className={styles.share}>
         <pre className={styles.shareText}>{shareText}</pre>
-        <Button asChild size="lg" fullWidth className={styles.submit}>
-          <a href={xPostUrlOf(shareText)} target="_blank" rel="noopener noreferrer">結果をXで共有する</a>
+        <Button asChild size="lg" className={styles.shareButton}>
+          <a href={xPostUrlOf(shareText)} target="_blank" rel="noopener noreferrer" aria-label="Xで共有する"><XLogo />共有する</a>
         </Button>
       </div>
       <p className={styles.note}>次のお題は明日0時(日本時間)に出ます。</p>

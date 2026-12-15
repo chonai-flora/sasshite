@@ -42,7 +42,7 @@ test('外れてから当たり、共有テキストを作る', async ({ page }) 
   await page.getByRole('button', { name: 'AIに当ててもらう' }).click();
   await expect(page.getByRole('heading', { name: '察しがいい' })).toBeVisible();
   await expect(page.locator('pre')).toHaveText(/察して！ #1 ❌⭕ 察しがいい\n2回・合計17文字/);
-  const share = page.getByRole('link', { name: '結果をXで共有する' });
+  const share = page.getByRole('link', { name: 'Xで共有する' });
   const post = new URL(await share.getAttribute('href') ?? '');
   expect(post.origin + post.pathname).toBe('https://x.com/intent/post');
   expect(post.searchParams.get('text')).toBe(await page.locator('pre').textContent());
